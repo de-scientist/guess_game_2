@@ -1,24 +1,53 @@
-import './style.css'
-import javascriptLogo from './javascript.svg'
-import viteLogo from '/vite.svg'
-import { setupCounter } from './counter.js'
+ const message = document.getElementById("message");
+    const winSound = document.getElementById("winSound");
+    const loseSound = document.getElementById("loseSound");
+    const bgMusic = document.getElementById("bgMusic");
+    const stars = document.querySelectorAll("#stars span");
+    const ratingOutput = document.getElementById("ratingOutput");
 
-document.querySelector('#app').innerHTML = `
-  <div>
-    <a href="https://vite.dev" target="_blank">
-      <img src="${viteLogo}" class="logo" alt="Vite logo" />
-    </a>
-    <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript" target="_blank">
-      <img src="${javascriptLogo}" class="logo vanilla" alt="JavaScript logo" />
-    </a>
-    <h1>Hello Vite!</h1>
-    <div class="card">
-      <button id="counter" type="button"></button>
-    </div>
-    <p class="read-the-docs">
-      Click on the Vite logo to learn more
-    </p>
-  </div>
-`
+    let randomNumber = Math.floor(Math.random() * 10) + 1;
 
-setupCounter(document.querySelector('#counter'))
+    function startGame() {
+      document.getElementById("welcomeModal").style.display = "none";
+      bgMusic.play();
+    }
+
+    function checkGuess() {
+      const userGuess = parseInt(document.getElementById("userInput").value);
+      if (!userGuess || userGuess < 1 || userGuess > 10) {
+        message.textContent = "⚠️ Please enter a number between 1 and 10!";
+        return;
+      }
+
+      if (userGuess === randomNumber) {
+        message.textContent = "🎉 You guessed it right! You win!";
+        winSound.play();
+      } else {
+        message.textContent = `😢 Wrong! The correct number was ${randomNumber}. Try again!`;
+        loseSound.play();
+      }
+
+      randomNumber = Math.floor(Math.random() * 10) + 1; // reset
+    }
+
+    // Rating System
+    stars.forEach((star, index) => {
+      star.addEventListener("click", () => {
+        stars.forEach(s => s.classList.remove("active"));
+        for (let i = 0; i <= index; i++) {
+          stars[i].classList.add("active");
+        }
+        ratingOutput.textContent = `You rated this ${index + 1} ⭐`;
+      });
+    });
+
+    // Form Submission
+    document.getElementById("joinForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const name = document.getElementById("name").value;
+      const email = document.getElementById("email").value;
+      const msg = document.getElementById("messageBox").value;
+      console.log(`New Joiner: ${name} (${email}) says: ${msg}`);
+      alert("🎮 Thanks for joining! We'll reach out soon.");
+      e.target.reset();
+    });
